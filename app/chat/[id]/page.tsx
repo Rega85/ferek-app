@@ -134,9 +134,9 @@ export default async function ConversationPage({
                 minLength={1}
                 maxLength={2000}
                 placeholder="Napište zprávu..."
-                className="flex-1 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#CCFF00]"
+                className="flex-1 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
               />
-              <button className="bg-[#CCFF00] text-black px-6 py-3 rounded-lg font-black hover:bg-lime-300 transition-colors">
+              <button className="bg-[#00BFA6] text-white px-6 py-3 rounded-lg font-black hover:bg-teal-600 transition-colors">
                 Odeslat
               </button>
             </form>

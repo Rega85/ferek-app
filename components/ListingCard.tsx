@@ -22,7 +22,7 @@ export default function ListingCard({
   return (
     <Link href={`/listing/${id}`} className="block group">
       <article className="overflow-hidden rounded-[20px] bg-white shadow-sm transition-all duration-300 hover:shadow-xl">
-        <div className="relative aspect-[1.55/1] overflow-hidden bg-gray-100 sm:aspect-[4/5]">
+        <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
           {image ? (
             <img
               src={image}
@@ -40,7 +40,7 @@ export default function ListingCard({
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/5" />
 
-          <div className="absolute left-4 top-4 rounded-xl bg-black/85 px-4 py-2 text-xl font-black tracking-tight text-white shadow-lg">
+          <div className="absolute left-2 top-2 rounded-lg bg-black/85 px-2.5 py-1 text-sm font-black sm:left-4 sm:top-4 sm:rounded-xl sm:px-4 sm:py-2 sm:text-xl tracking-tight text-white shadow-lg">
             {price === 0 ? "Zdarma" : `${priceCZK} Kč`}
           </div>
 

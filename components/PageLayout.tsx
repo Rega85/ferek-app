@@ -76,7 +76,8 @@ export default function PageLayout({
               <h4 className="font-bold text-sm text-gray-400 uppercase tracking-wider mb-4">Podpora</h4>
               <ul className="space-y-2 text-sm text-gray-500">
                 <li><Link href="/napoveda" className="hover:text-white transition-colors">Nápověda</Link></li>
-                <li><Link href="/podminky" className="hover:text-white transition-colors">Podmínky použití</Link></li>
+                <li><Link href="/podminky" className="hover:text-white transition-colors">Obchodní podmínky</Link></li>
+                <li><Link href="/reklamace" className="hover:text-white transition-colors">Reklamační řád</Link></li>
                 <li><Link href="/ochrana-soukromi" className="hover:text-white transition-colors">Ochrana soukromí</Link></li>
               </ul>
             </div>

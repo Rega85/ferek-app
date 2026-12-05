@@ -44,7 +44,7 @@ export default function AppNavbar() {
     <nav className="fixed left-0 right-0 top-0 z-50 border-b border-gray-200/50 bg-white/90 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <Link href="/" className="text-3xl font-black tracking-tight text-[#00BFA6] sm:text-4xl">
-          Ferek
+          Férek
         </Link>
 
         <div className="flex items-center gap-3 sm:gap-4">

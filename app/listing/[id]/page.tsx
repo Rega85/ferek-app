@@ -88,7 +88,7 @@ export default async function ListingPage({
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200/50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
           <Link href="/" className="text-2xl sm:text-3xl font-black tracking-tight">
-            <span className="text-[#00BFA6]">Ferek</span>
+            <span className="text-[#00BFA6]">Férek</span>
           </Link>
           <Link href="/" className="text-gray-500 hover:text-black text-sm font-medium transition-colors">Zpět na bazar</Link>
         </div>

@@ -69,13 +69,13 @@ export default async function Home({ searchParams }: HomeProps) {
     <main className="min-h-screen bg-white pb-24 md:pb-0">
       <LandingNavbar />
 
-      <section className="bg-white px-4 pb-4 pt-28 sm:pt-32">
+      <section className="bg-white px-4 pb-4 pt-24 sm:pt-28">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-5 lg:grid-cols-[1fr_360px] lg:items-end">
             <div>
-              <h1 className="sr-only">Ferek bazar</h1>
-              <p className="max-w-2xl text-base text-gray-500 sm:text-lg">
-                Bazar bez podvodníků. Velké fotky, nabídky v okolí a kontrola přes Neklikni.cz.
+              <h1 className="text-3xl font-black tracking-tight text-gray-900 sm:text-5xl">Bazar bez podvodníků</h1>
+              <p className="mt-2 max-w-2xl text-base text-gray-500 sm:text-lg">
+                Prodávejte a nakupujte v okolí. Chat hlídáme přes databázi podvodů Neklikni.cz.
               </p>
             </div>
 
@@ -150,12 +150,12 @@ export default async function Home({ searchParams }: HomeProps) {
               </p>
             </div>
             <Link href="/bezpecnost" className="hidden text-sm font-bold text-gray-600 hover:text-black sm:inline">
-              Jak ověřujeme bezpečnost
+              Jak hlídáme podvody
             </Link>
           </div>
 
           {listings.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
               {listings.map((listing) => (
                 <ListingCard
                   key={listing.id}
@@ -179,6 +179,19 @@ export default async function Home({ searchParams }: HomeProps) {
           )}
         </div>
       </section>
+
+      <footer className="border-t border-gray-200 px-4 py-8 text-sm text-gray-500">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-2">
+          <Link href="/o-nas" className="hover:text-black">O nás</Link>
+          <Link href="/bezpecnost" className="hover:text-black">Bezpečnost</Link>
+          <Link href="/napoveda" className="hover:text-black">Nápověda</Link>
+          <Link href="/podminky" className="hover:text-black">Obchodní podmínky</Link>
+          <Link href="/reklamace" className="hover:text-black">Reklamační řád</Link>
+          <Link href="/ochrana-soukromi" className="hover:text-black">Ochrana soukromí</Link>
+          <Link href="/kontakt" className="hover:text-black">Kontakt</Link>
+          <span className="w-full text-xs text-gray-400">Férek je zprostředkovatel. Za zboží a jeho popis odpovídá prodávající. Provozuje PK Virgine, s.r.o.</span>
+        </div>
+      </footer>
 
       <Link
         href="/listing/new"

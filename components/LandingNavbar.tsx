@@ -29,7 +29,7 @@ export default function LandingNavbar() {
     <nav className="fixed left-0 right-0 top-0 z-50 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6">
         <Link href="/" className="text-4xl font-black tracking-tight text-[#00BFA6] sm:text-5xl">
-          Ferek
+          Férek
         </Link>
         <div className="flex items-center gap-3 sm:gap-5">
           <Link href="/mapa" className="hidden text-sm font-bold text-gray-500 transition-colors hover:text-black md:block">
@@ -48,7 +48,7 @@ export default function LandingNavbar() {
                 {initials}
               </Link>
             ) : (
-              <Link href="/auth/login" className="hidden text-sm font-bold text-gray-600 transition-colors hover:text-black sm:block">
+              <Link href="/auth/login" className="text-sm font-bold text-gray-600 transition-colors hover:text-black">
                 Přihlásit
               </Link>
             )
