@@ -31,10 +31,10 @@ export async function POST(request: NextRequest) {
 
   const { data: listing } = await supabase
     .from('listings')
-    .select('id, user_id, buyer_id, status')
+    .select('id, user_id, buyer_id, buyer_confirmed_at, status')
     .eq('id', listingId)
     .single()
-  if (!listing || listing.status !== 'sold' || !listing.buyer_id) {
+  if (!listing || listing.status !== 'sold' || !listing.buyer_id || !listing.buyer_confirmed_at) {
     return NextResponse.redirect(`${origin}/hodnoceni/${listingId}?chyba=1`, 303)
   }
 

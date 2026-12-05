@@ -17,6 +17,7 @@ type Listing = {
   images: string[] | null
   status: Status
   buyer_id: string | null
+  buyer_confirmed_at: string | null
   sold_at: string | null
   created_at: string
 }
@@ -63,13 +64,13 @@ export default function ProfilePage() {
       const [{ data: mine }, { data: bought }, { data: myReviews }] = await Promise.all([
         supabase
           .from('listings')
-          .select('id, title, price, images, status, buyer_id, sold_at, created_at')
+          .select('id, title, price, images, status, buyer_id, buyer_confirmed_at, sold_at, created_at')
           .eq('user_id', me.id)
           .neq('status', 'deleted')
           .order('created_at', { ascending: false }),
         supabase
           .from('listings')
-          .select('id, title, price, images, status, buyer_id, sold_at, created_at')
+          .select('id, title, price, images, status, buyer_id, buyer_confirmed_at, sold_at, created_at')
           .eq('buyer_id', me.id)
           .eq('status', 'sold')
           .order('sold_at', { ascending: false }),
@@ -109,6 +110,18 @@ export default function ProfilePage() {
         name: c.buyer?.full_name || 'Uživatel',
       }))
     )
+  }
+
+  const confirmPurchase = async (listingId: string) => {
+    setUpdatingId(listingId)
+    setError(null)
+    const { error } = await supabase
+      .from('listings')
+      .update({ buyer_confirmed_at: new Date().toISOString() })
+      .eq('id', listingId)
+    if (error) setError(error.message)
+    else setPurchases(prev => prev.map(l => (l.id === listingId ? { ...l, buyer_confirmed_at: new Date().toISOString() } : l)))
+    setUpdatingId(null)
   }
 
   const confirmSale = async (listingId: string, buyerId: string | null) => {
@@ -189,7 +202,7 @@ export default function ProfilePage() {
                     ) : sellingId === listing.id ? (
                       <div className="mt-4 space-y-2">
                         <p className="text-sm font-bold text-gray-900">Komu jste prodali?</p>
-                        {buyers.length === 0 ? <p className="text-xs text-gray-500">Přes Férek vám o inzerát nikdo nepsal.</p> : null}
+                        {buyers.length === 0 ? <p className="text-xs text-gray-500">Přes Férek vám o inzerát nikdo nepsal.</p> : <p className="text-xs text-gray-500">Kupující musí nákup potvrdit, teprve pak se můžete ohodnotit.</p>}
                         {buyers.map(b => (
                           <button key={b.buyer_id} disabled={updatingId === listing.id} onClick={() => confirmSale(listing.id, b.buyer_id)} className="block w-full rounded-lg border border-gray-200 py-2 text-sm font-bold hover:border-black disabled:opacity-50">
                             {b.name}
@@ -220,13 +233,13 @@ export default function ProfilePage() {
             title="Archiv prodaných"
             empty="Zatím nic prodaného."
             items={archive}
-            action={l => (!l.buyer_id ? { text: 'Mimo Férek' } : !reviewed.has(l.id) ? { href: `/hodnoceni/${l.id}`, label: 'Ohodnotit kupujícího' } : { text: 'Ohodnoceno' })}
+            action={l => (!l.buyer_id ? { text: 'Mimo Férek' } : !l.buyer_confirmed_at ? { text: 'Čeká na potvrzení kupujícího' } : !reviewed.has(l.id) ? { href: `/hodnoceni/${l.id}`, label: 'Ohodnotit kupujícího' } : { text: 'Ohodnoceno' })}
           />
           <ArchiveSection
             title="Moje nákupy"
-            empty="Zatím žádné nákupy. Nákup se sem zapíše, když vás prodávající označí jako kupujícího."
+            empty="Zatím žádné nákupy. Nákup se sem zapíše, když vás prodávající označí jako kupujícího. Potvrďte ho jen tehdy, když jste věc opravdu koupili."
             items={purchases}
-            action={l => (!reviewed.has(l.id) ? { href: `/hodnoceni/${l.id}`, label: 'Ohodnotit prodávajícího' } : { text: 'Ohodnoceno' })}
+            action={l => (!l.buyer_confirmed_at ? { confirm: () => confirmPurchase(l.id), label: 'Potvrdit nákup', busy: updatingId === l.id } : !reviewed.has(l.id) ? { href: `/hodnoceni/${l.id}`, label: 'Ohodnotit prodávajícího' } : { text: 'Ohodnoceno' })}
           />
         </div>
       </main>
@@ -244,7 +257,7 @@ function ArchiveSection({
   title: string
   empty: string
   items: Listing[]
-  action: (l: Listing) => { href: string; label: string } | { text: string }
+  action: (l: Listing) => { href: string; label: string } | { text: string } | { confirm: () => void; label: string; busy: boolean }
 }) {
   return (
     <section className="mb-10">
@@ -269,6 +282,8 @@ function ArchiveSection({
                 </div>
                 {'href' in a ? (
                   <Link href={a.href} className="shrink-0 rounded-lg bg-[#00BFA6] px-3 py-2 text-xs font-bold text-white hover:bg-teal-600">{a.label}</Link>
+                ) : 'confirm' in a ? (
+                  <button onClick={a.confirm} disabled={a.busy} className="shrink-0 rounded-lg bg-black px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{a.label}</button>
                 ) : (
                   <span className="shrink-0 text-xs text-gray-400">{a.text}</span>
                 )}

@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: "Jak funguje hodnocení?",
-    a: "Když inzerát označíte jako prodaný a vyberete kupujícího z těch, kdo vám psali, můžete se navzájem ohodnotit: pozitivně, neutrálně nebo negativně a s komentářem. Hodnocení je veřejné na profilu, nejde změnit ani smazat a hodnocený na něj může jednou odpovědět.",
+    a: "Když inzerát označíte jako prodaný a vyberete kupujícího z těch, se kterými jste si psali, a kupující nákup potvrdí, můžete se navzájem ohodnotit: pozitivně, neutrálně nebo negativně a s komentářem. Hodnocení je veřejné na profilu, nejde změnit ani smazat a hodnocený na něj může jednou odpovědět.",
   },
   {
     q: "Jak smažu svůj účet?",

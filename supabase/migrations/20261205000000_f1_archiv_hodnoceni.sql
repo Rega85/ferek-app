@@ -6,7 +6,8 @@
 -- 1) Uživatel nesmí smazat inzerát, konverzaci ani zprávu. Zprávy nejdou ani upravit.
 --    Inzerát jen pozastaví nebo označí jako prodaný (= archiv).
 -- 2) Stav 'review' (zadrženo kontrolou) a 'deleted' nastavuje jen server / admin.
--- 3) Prodaný inzerát nese kupujícího (buyer_id). Hodnotit se mohou jen ti dva, každý jednou.
+-- 3) Prodaný inzerát nese kupujícího (buyer_id). Kupující musí nákup sám potvrdit
+--    (buyer_confirmed_at). Teprve pak se mohou ti dva ohodnotit, každý jednou.
 -- 4) Hodnocení: pozitivní / neutrální / negativní + text (jako Aukro). Hodnocený může jednou odpovědět.
 -- 5) Nahlášení inzerátu, uživatele nebo zprávy.
 -- 6) Neklikni výsledky u zpráv a inzerátů zapisuje jen server (service role).
@@ -54,6 +55,7 @@ ALTER TABLE public.listings ADD CONSTRAINT listings_status_check
 
 ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS buyer_id uuid REFERENCES public.users(id);
 ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS sold_at timestamptz;
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS buyer_confirmed_at timestamptz;
 ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS location_lat double precision
   CHECK (location_lat IS NULL OR location_lat BETWEEN -90 AND 90);
 ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS location_lng double precision
@@ -62,7 +64,14 @@ CREATE INDEX IF NOT EXISTS listings_location_idx ON public.listings (location_la
   WHERE status = 'active';
 
 GRANT INSERT (location_lat, location_lng) ON public.listings TO authenticated;
-GRANT UPDATE (location_lat, location_lng, buyer_id) ON public.listings TO authenticated;
+GRANT UPDATE (location_lat, location_lng, buyer_id, buyer_confirmed_at) ON public.listings TO authenticated;
+
+-- Kupující smí u prodaného inzerátu jen potvrdit nákup (hlídá trigger níže).
+DROP POLICY IF EXISTS "listings_buyer_confirms" ON public.listings;
+CREATE POLICY "listings_buyer_confirms" ON public.listings
+  FOR UPDATE TO authenticated
+  USING (buyer_id = auth.uid() AND status = 'sold')
+  WITH CHECK (buyer_id = auth.uid() AND status = 'sold');
 
 -- Hlídá přechody stavu, které klient smí udělat.
 CREATE OR REPLACE FUNCTION public.listings_guard_status()
@@ -86,7 +95,21 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  -- UPDATE z klienta
+  -- UPDATE od kupujícího: jen potvrzení nákupu, nic jiného
+  IF auth.uid() IS DISTINCT FROM OLD.user_id THEN
+    IF auth.uid() IS DISTINCT FROM OLD.buyer_id OR OLD.status <> 'sold' OR OLD.buyer_confirmed_at IS NOT NULL
+       OR (to_jsonb(NEW) - 'buyer_confirmed_at' - 'updated_at') <> (to_jsonb(OLD) - 'buyer_confirmed_at' - 'updated_at') THEN
+      RAISE EXCEPTION 'Kupující smí jen potvrdit nákup';
+    END IF;
+    NEW.buyer_confirmed_at := now();
+    RETURN NEW;
+  END IF;
+
+  -- UPDATE od prodávajícího: potvrzení nákupu nesmí nastavit
+  IF NEW.buyer_confirmed_at IS DISTINCT FROM OLD.buyer_confirmed_at THEN
+    RAISE EXCEPTION 'Nákup potvrzuje kupující';
+  END IF;
+
   IF NEW.status IN ('review', 'deleted') AND NEW.status IS DISTINCT FROM OLD.status THEN
     RAISE EXCEPTION 'Tento stav nastavuje jen Férek';
   END IF;
@@ -107,11 +130,14 @@ BEGIN
     IF OLD.buyer_id IS NOT NULL THEN
       RAISE EXCEPTION 'Kupující už je zapsaný';
     END IF;
+    -- kupující musel o inzerát psát a prodávající mu musel odpovědět
     IF NEW.buyer_id IS NOT NULL AND NOT EXISTS (
       SELECT 1 FROM public.conversations c
       WHERE c.listing_id = NEW.id AND c.buyer_id = NEW.buyer_id
+        AND EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = c.id AND m.sender_id = NEW.buyer_id)
+        AND EXISTS (SELECT 1 FROM public.messages m WHERE m.conversation_id = c.id AND m.sender_id = NEW.user_id)
     ) THEN
-      RAISE EXCEPTION 'Kupující musí být někdo, kdo o inzerát psal';
+      RAISE EXCEPTION 'Kupující musí být někdo, s kým jste si o inzerátu psali';
     END IF;
   END IF;
 
@@ -170,6 +196,7 @@ CREATE POLICY "reviews_insert_party" ON public.reviews
       WHERE l.id = reviews.listing_id
         AND l.status = 'sold'
         AND l.buyer_id IS NOT NULL
+        AND l.buyer_confirmed_at IS NOT NULL
         AND (
           (reviews.author_role = 'buyer'  AND l.buyer_id = auth.uid() AND reviews.target_id = l.user_id)
        OR (reviews.author_role = 'seller' AND l.user_id  = auth.uid() AND reviews.target_id = l.buyer_id)

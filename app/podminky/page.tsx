@@ -113,7 +113,7 @@ export default function TermsPage() {
       <h2>9. Hodnocení</h2>
       <p>
         Hodnotit se mohou jen kupující a prodávající, kteří spolu obchod skutečně uzavřeli: prodávající inzerát označí jako
-        prodaný a vybere kupujícího z těch, kdo mu přes Férek psali. Každý může obchod ohodnotit jednou (pozitivně,
+        prodaný, vybere kupujícího z těch, se kterými si přes Férek psal, a kupující nákup potvrdí. Každý může obchod ohodnotit jednou (pozitivně,
         neutrálně nebo negativně) s komentářem. Hodnocený může jednou veřejně odpovědět. Hodnocení nejde změnit ani smazat.
         Provozovatel ho odstraní jen tehdy, když porušuje zákon nebo bod 6.
       </p>

@@ -20,10 +20,10 @@ export default async function ReviewPage({
 
   const { data: listing } = await supabase
     .from("listings")
-    .select("id, title, user_id, buyer_id, status")
+    .select("id, title, user_id, buyer_id, buyer_confirmed_at, status")
     .eq("id", listingId)
     .maybeSingle();
-  if (!listing || listing.status !== "sold" || !listing.buyer_id) notFound();
+  if (!listing || listing.status !== "sold" || !listing.buyer_id || !listing.buyer_confirmed_at) notFound();
 
   const asSeller = listing.user_id === user.id;
   const asBuyer = listing.buyer_id === user.id;
