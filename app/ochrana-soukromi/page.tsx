@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <PageLayout title="Ochrana soukromí" subtitle="Platné od 1. ledna 2025 · PK Virgine, s.r.o.">
+    <PageLayout title="Ochrana soukromí" subtitle="Verze 2.0 · platná od zveřejnění · PK Virgine, s.r.o.">
       <h2>1. Správce osobních údajů</h2>
       <p>
         Správcem osobních údajů je společnost <strong>PK Virgine, s.r.o.</strong>, 
@@ -21,13 +21,17 @@ export default function PrivacyPage() {
         <li>E-mailová adresa (pro přihlášení a komunikaci)</li>
         <li>Jméno a telefonní číslo (pro účet prodejce a kontrolu proti podvodům)</li>
         <li>Fakturační údaje (při využití placených služeb)</li>
-        <li>Záznamy o použití služby (publikované inzeráty, komunikace)</li>
+        <li>Záznamy o použití služby (inzeráty, zprávy v chatu, hodnocení, nahlášení)</li>
+        <li>Přibližná poloha inzerátu (střed obce, zaokrouhleno na cca 1 km). Pokud zvolíte „Moje poloha“, prohlížeč nám předá souřadnice, které hned zaokrouhlíme</li>
       </ul>
       <p>
-        Texty a fotografie inzerátů ukládáme po dobu zveřejnění inzerátu, protože jsou jeho součástí. 
+        Inzeráty, zprávy v chatu a hodnocení nejde smazat. Uchováváme je po dobu trvání účtu a 3 roky po jeho zrušení,
+        abychom mohli řešit spory a podvody (oprávněný zájem, čl. 6 odst. 1 písm. f) GDPR). Prodané inzeráty zůstávají v archivu.
+        
         Fotografie jsou veřejně dostupné. Nenahrávejte proto fotky, na kterých jsou jiní lidé nebo osobní doklady. 
-        Telefon a další kontaktní údaje z inzerátů a zpráv porovnáváme s databází Neklikni.cz, 
-        kterou provozuje stejný správce (PK Virgine, s.r.o.).
+        Text inzerátů a zpráv posíláme ke kontrole do databáze Neklikni.cz, kterou provozuje stejný správce
+        (PK Virgine, s.r.o.). Neklikni z textu vytáhne telefony, účty, e-maily a odkazy a porovná je s hlášeními.
+        Výsledek kontroly ukládáme u zprávy nebo inzerátu.
       </p>
 
       <h2>3. Účel zpracování</h2>
@@ -51,13 +55,16 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Supabase</strong> — autentizace, databáze a úložiště fotek (servery v EU)</li>
         <li><strong>Vercel</strong> — hosting aplikace (USA, Standard Contractual Clauses)</li>
+        <li><strong>Google</strong> — mapy a převod názvu obce na souřadnice (USA, EU-US Data Privacy Framework)</li>
+        <li><strong>Resend</strong> — rozesílání e-mailových upozornění na nové zprávy (USA, Standard Contractual Clauses)</li>
       </ul>
 
       <h2>6. Doba uchování dat</h2>
       <p>
         Osobní údaje uchováváme po dobu trvání uživatelského účtu a dále po dobu stanovenou 
-        právními předpisy (zejména daňové doklady po dobu 10 let). Po zrušení účtu jsou údaje 
-        do 30 dnů smazány, s výjimkou zákonných povinností.
+        právními předpisy (zejména daňové doklady po dobu 10 let). Po zrušení účtu smažeme
+        do 30 dnů údaje profilu (e-mail, telefon, jméno nahradíme označením „Zrušený účet“). Inzeráty, zprávy a hodnocení
+        uchováme 3 roky kvůli řešení sporů a podvodů, pak je smažeme.
       </p>
 
       <h2>7. Vaše práva</h2>
@@ -65,7 +72,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Přístup k vašim osobním údajům</li>
         <li>Opravu nepřesných údajů</li>
-        <li>Výmaz údajů („právo být zapomenut")</li>
+        <li>Výmaz údajů („právo být zapomenut“)</li>
         <li>Přenositelnost dat</li>
         <li>Námitku proti zpracování</li>
         <li>Podání stížnosti u Úřadu pro ochranu osobních údajů (<a href="https://uoou.cz" target="_blank" rel="noopener noreferrer">uoou.cz</a>)</li>

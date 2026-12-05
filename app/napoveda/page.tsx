@@ -8,7 +8,7 @@ export const metadata = {
 const faqs = [
   {
     q: "Jak přidám inzerát?",
-    a: 'Klikněte na tlačítko "Začít prodávat" na hlavní stránce. Vyfoťte zboží, přidejte popis a cenu. Kontaktní údaje v inzerátu zkontrolujeme v databázi Neklikni.cz a inzerát zveřejníme.',
+    a: 'Klikněte na Prodat. Vyfoťte věc, napište co to je, cenu, kategorii a město a dejte Zveřejnit. Inzerát je venku hned. Údaje v něm zkontrolujeme v databázi Neklikni.cz, a když je některý nahlášený jako podvod, inzerát skryjeme do ruční kontroly.',
   },
   {
     q: "Je Férek zdarma?",
@@ -28,7 +28,15 @@ const faqs = [
   },
   {
     q: "Mohu si stěžovat na inzerát?",
-    a: "Ano. Napište nám odkaz na inzerát a důvod. Každé nahlášení prověříme a v případě porušení pravidel inzerát odstraníme.",
+    a: "Ano. U každého inzerátu, uživatele i zprávy v chatu je tlačítko Nahlásit. Každé nahlášení prověří člověk a v případě porušení pravidel inzerát skryjeme nebo účet omezíme.",
+  },
+  {
+    q: "Jak smažu inzerát?",
+    a: "Inzeráty ani zprávy na Férku smazat nejdou. Je to kvůli bezpečnosti: když se něco stane, důkazy zůstanou. Inzerát můžete pozastavit, nebo ho označit jako prodaný. Prodaný inzerát se přesune do archivu ve vašem profilu.",
+  },
+  {
+    q: "Jak funguje hodnocení?",
+    a: "Když inzerát označíte jako prodaný a vyberete kupujícího z těch, se kterými jste si psali, a kupující nákup potvrdí, můžete se navzájem ohodnotit: pozitivně, neutrálně nebo negativně a s komentářem. Hodnocení je veřejné na profilu, nejde změnit ani smazat a hodnocený na něj může jednou odpovědět.",
   },
   {
     q: "Jak smažu svůj účet?",

@@ -104,7 +104,7 @@ export default function RegisterForm() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <Link href="/" className="text-5xl font-black tracking-tight inline-block text-[#00BFA6]">
-            Ferek
+            Férek
           </Link>
           <p className="text-gray-500 mt-2">Vytvořte si účet zdarma</p>
         </div>

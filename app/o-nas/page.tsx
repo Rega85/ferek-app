@@ -2,7 +2,7 @@ import PageLayout from "@/components/PageLayout";
 
 export const metadata = {
   title: "O nás – Férek",
-  description: "Seznamte se s týmem za Férek – prvním českým marketplace s ověřováním inzerátů.",
+  description: "Seznamte se s týmem za Férek – bazarem, který hlídá podvody přes Neklikni.cz.",
 };
 
 export default function AboutPage() {
@@ -20,7 +20,7 @@ export default function AboutPage() {
         nahlášených podvodů, která pomáhá lidem rozpoznat phishing a online podvody.
       </p>
       <p>
-        Férek je na Neklikni.cz napojený. Kontaktní údaje v inzerátech a zprávách porovnáváme s databází hlášení 
+        Férek je na Neklikni.cz napojený. Telefony, účty a odkazy v inzerátech a zprávách porovnáváme s databází hlášení 
         a varujeme vás dřív, než pošlete peníze. 
         Proto se jmenujeme <strong>Férek</strong> — protože tady to chodí férově.
       </p>

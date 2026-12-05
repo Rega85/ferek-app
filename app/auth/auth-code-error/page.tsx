@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function AuthCodeErrorPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
@@ -25,12 +27,12 @@ export default function AuthCodeErrorPage() {
           >
             Zkusit znovu
           </a>
-          <a
+          <Link
             href="/"
             className="block w-full text-muted-foreground hover:text-foreground"
           >
             Zpět na hlavní stránku
-          </a>
+          </Link>
         </div>
       </div>
     </div>
