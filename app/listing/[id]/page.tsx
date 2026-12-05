@@ -1,6 +1,8 @@
 import { createClient } from "@/utils/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import RatingSummary, { type Ratings } from "@/components/RatingSummary";
+import ReportButton from "@/components/ReportButton";
 
 type Listing = {
   id: string;
@@ -13,6 +15,10 @@ type Listing = {
   status: string;
   images: string[] | null;
   created_at: string;
+  location_lat: number | null;
+  location_lng: number | null;
+  neklikni_verdict: "safe" | "warning" | "danger" | null;
+  neklikni_checked_at: string | null;
 };
 
 type Seller = {
@@ -51,6 +57,12 @@ export default async function ListingPage({
     .single();
 
   const seller = sellerData as Seller | null;
+  const { data: ratingsData } = await supabase
+    .from("user_ratings")
+    .select("positive, neutral, negative, total")
+    .eq("user_id", listing.user_id)
+    .maybeSingle();
+  const ratings = ratingsData as Ratings | null;
   const priceCZK = (listing.price / 100).toLocaleString("cs-CZ");
   const mainImage = listing.images?.[0];
   const allImages = listing.images ?? [];
@@ -58,7 +70,18 @@ export default async function ListingPage({
   const isOwner = user?.id === listing.user_id;
   const sellerName = seller?.full_name || "Uživatel Ferek";
   const sellerInitial = sellerName[0]?.toUpperCase() || "U";
-  const mapQuery = listing.location_city ? `${listing.location_city}, Česko` : "Česko";
+  const mapQuery =
+    listing.location_lat != null && listing.location_lng != null
+      ? `${listing.location_lat},${listing.location_lng}`
+      : listing.location_city
+        ? `${listing.location_city}, Česko`
+        : "Česko";
+  const statusText: Record<string, string> = {
+    active: "Aktivní",
+    paused: "Pozastaveno",
+    sold: "Prodáno (archiv)",
+    review: "Čeká na kontrolu Férku",
+  };
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -109,11 +132,29 @@ export default async function ListingPage({
                 {listing.price === 0 ? "Zdarma" : `${priceCZK} Kč`}
               </p>
               <h1 className="text-xl font-bold text-gray-800 mb-4">{listing.title}</h1>
+              {listing.neklikni_verdict === "safe" && listing.neklikni_checked_at ? (
+                <p className="mb-4 inline-flex rounded-md bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-700">
+                  Zkontrolováno přes Neklikni.cz · bez hlášení
+                </p>
+              ) : null}
+              {listing.neklikni_verdict === "warning" ? (
+                <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900">
+                  Inzerát obsahuje údaje, u kterých buďte opatrní. Neplaťte předem a předávejte osobně.
+                </p>
+              ) : null}
+              {listing.status === "sold" ? (
+                <p className="mb-4 rounded-md bg-blue-50 px-3 py-2 text-sm font-bold text-blue-800">Tento inzerát je prodaný a zůstává v archivu.</p>
+              ) : null}
+              {listing.status === "review" && isOwner ? (
+                <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  Inzerát zatím nevidí ostatní. Některý údaj v něm je nahlášený na Neklikni.cz, prověříme ho ručně.
+                </p>
+              ) : null}
               <div className="grid grid-cols-2 gap-3 text-sm text-gray-500">
                 <span>{listing.location_city || "Neuvedeno"}</span>
                 <span>Přidáno {date}</span>
                 <span>{listing.category}</span>
-                <span>{listing.status === "active" ? "Aktivní" : listing.status}</span>
+                <span>{statusText[listing.status] ?? listing.status}</span>
               </div>
             </section>
 
@@ -123,7 +164,8 @@ export default async function ListingPage({
                   {seller?.avatar_url ? <img src={seller.avatar_url} alt="" className="w-full h-full object-cover" /> : sellerInitial}
                 </div>
                 <div>
-                  <p className="font-bold text-gray-900">{sellerName}</p>
+                  <Link href={`/uzivatel/${listing.user_id}`} className="font-bold text-gray-900 hover:underline">{sellerName}</Link>
+                  <RatingSummary ratings={ratings} />
                   {seller?.is_verified ? (
                     <p className="text-xs font-bold text-green-700">Ověřený prodejce</p>
                   ) : null}
@@ -134,6 +176,8 @@ export default async function ListingPage({
                 <Link href="/profile" className="block w-full text-center bg-gray-900 text-white font-bold py-3.5 rounded-[18px] hover:bg-gray-800 transition-colors">
                   Spravovat v profilu
                 </Link>
+              ) : listing.status !== "active" ? (
+                <p className="text-sm text-gray-500">Inzerát už není aktivní, prodejci nejde napsat.</p>
               ) : user ? (
                 <form action={`/listing/${listing.id}/contact`} method="post" className="space-y-3">
                   <textarea
@@ -155,6 +199,12 @@ export default async function ListingPage({
               )}
             </section>
 
+            {!isOwner ? (
+              <div className="px-1">
+                <ReportButton back={`/listing/${listing.id}`} listingId={listing.id} label="Nahlásit inzerát" />
+              </div>
+            ) : null}
+
             <section className="bg-white rounded-lg border border-gray-100 shadow-sm p-6">
               <h2 className="font-black text-lg mb-3">Jak se nenapálit</h2>
               <ul className="space-y-2 text-sm text-gray-600 list-disc pl-5">
@@ -168,10 +218,11 @@ export default async function ListingPage({
               <div className="p-5">
                 <h2 className="font-black text-lg">Lokalita</h2>
                 <p className="text-sm text-gray-500 mt-1">
-                  {listing.location_city || "Prodejce neuvedl město."}
+                  {listing.location_city || "Prodejce neuvedl město."} Mapa ukazuje přibližné místo, ne adresu.
                 </p>
               </div>
               <iframe
+                referrerPolicy="no-referrer-when-downgrade"
                 title="Mapa lokality inzerátu"
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
                 className="w-full h-56 border-0"
@@ -186,6 +237,9 @@ export default async function ListingPage({
                 >
                   Otevřít lokalitu v Google Maps
                 </a>
+                <Link href={`/mapa?city=${encodeURIComponent(listing.location_city ?? "")}`} className="ml-4 text-sm font-bold text-gray-700 hover:text-black">
+                  Další inzeráty v okolí
+                </Link>
               </div>
             </section>
           </aside>

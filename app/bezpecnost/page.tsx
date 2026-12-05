@@ -12,7 +12,18 @@ export default function SecurityPage() {
       <p>
         Férek je napojený na databázi <a href="https://www.neklikni.cz" target="_blank" rel="noopener noreferrer">Neklikni.cz</a>.
         Ta eviduje telefony, bankovní účty, e-maily a weby, které lidé nahlásili jako podvodné, a údaje ze seznamu
-        rizikových e-shopů České obchodní inspekce. Kontaktní údaje v inzerátech a ve zprávách porovnáváme s touto databází.
+        rizikových e-shopů České obchodní inspekce. Telefony, účty, e-maily a odkazy v inzerátech a ve zprávách porovnáváme s touto databází.
+      </p>
+
+      <h2>Hlídání chatu</h2>
+      <p>
+        Každou zprávu v chatu kontrolujeme ještě před doručením. Kromě databáze Neklikni.cz hledáme i typické znaky
+        bazarových podvodů: nabídku „vlastního kurýra“, odkaz na „přijetí platby“, žádost o číslo karty nebo kód z SMS,
+        platbu předem a přesun na WhatsApp či Telegram. Když něco takového najdeme, příjemce uvidí u zprávy varování.
+        Zprávy neblokujeme a nikoho automaticky neoznačujeme za podvodníka.
+      </p>
+      <p>
+        Zprávy ani inzeráty nejde smazat ani zpětně upravit. Když se něco stane, důkazy zůstanou.
       </p>
 
       <h2>Co znamenají štítky</h2>
@@ -44,7 +55,7 @@ export default function SecurityPage() {
         </div>
       </div>
       <p>
-        Inzeráty s vážnými hlášeními nezveřejňujeme automaticky. Před zveřejněním je zkontroluje člověk.
+        Když je údaj v inzerátu nahlášený jako podvod, inzerát automaticky skryjeme a prověří ho člověk.
       </p>
 
       <h2>Jak se nenapálit</h2>
@@ -54,6 +65,11 @@ export default function SecurityPage() {
         <li><strong>Nepřecházejte na WhatsApp či Telegram</strong>. V chatu na Férku vás umíme varovat, jinde ne.</li>
         <li><strong>Prověřte si údaje</strong>: telefon, účet nebo odkaz zadejte na <a href="https://www.neklikni.cz" target="_blank" rel="noopener noreferrer">Neklikni.cz</a>.</li>
       </ul>
+
+      <h2>Nahlášení</h2>
+      <p>
+        U každého inzerátu, uživatele i zprávy je tlačítko <strong>Nahlásit</strong>. Každé nahlášení prověří člověk.
+      </p>
 
       <p>
         <strong>Důležité:</strong> Kontrola vychází z hlášení a veřejných seznamů. Nezaručuje, že prodejce je poctivý,

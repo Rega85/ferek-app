@@ -65,7 +65,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Přístup k vašim osobním údajům</li>
         <li>Opravu nepřesných údajů</li>
-        <li>Výmaz údajů („právo být zapomenut")</li>
+        <li>Výmaz údajů („právo být zapomenut“)</li>
         <li>Přenositelnost dat</li>
         <li>Námitku proti zpracování</li>
         <li>Podání stížnosti u Úřadu pro ochranu osobních údajů (<a href="https://uoou.cz" target="_blank" rel="noopener noreferrer">uoou.cz</a>)</li>

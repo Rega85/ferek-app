@@ -1,15 +1,24 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Férek – Férové tržiště, kde vás nenapálí",
-  description: "Prodávej a nakupuj bezpečně. První český marketplace s ověřováním inzerátů. Bez podvodů, bez stresu.",
+  title: "Férek – bazar bez podvodníků",
+  description: "Prodávejte a nakupujte z druhé ruky ve svém okolí. Chat a inzeráty hlídáme přes databázi podvodů Neklikni.cz.",
+  applicationName: "Férek",
+  appleWebApp: { capable: true, title: "Férek", statusBarStyle: "default" },
   keywords: "marketplace, bazar, inzeráty, prodej, nákup, bezpečný, ověřený, Česko",
   openGraph: {
-    title: "Férek – Férové tržiště",
-    description: "Prodávej a nakupuj bezpečně. První český marketplace s ověřováním inzerátů.",
+    title: "Férek – bazar bez podvodníků",
+    description: "Prodávejte a nakupujte z druhé ruky ve svém okolí. Chat hlídáme přes Neklikni.cz.",
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#00BFA6",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

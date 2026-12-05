@@ -2,6 +2,8 @@ import Link from "next/link";
 import LandingNavbar from "@/components/LandingNavbar";
 import ListingCard from "@/components/ListingCard";
 import { createClient } from "@/utils/supabase/server";
+import ListingsMap, { type MapListing } from "@/components/ListingsMap";
+import BottomNav from "@/components/BottomNav";
 
 type Listing = {
   id: string;
@@ -10,6 +12,8 @@ type Listing = {
   location_city: string | null;
   images: string[] | null;
   is_boosted: boolean;
+  location_lat: number | null;
+  location_lng: number | null;
 };
 
 type MapPageProps = {
@@ -23,15 +27,14 @@ export default async function MapPage({ searchParams }: MapPageProps) {
   const params = await searchParams;
   const city = params?.city?.trim() ?? "";
   const search = params?.q?.trim() ?? "";
-  const mapQuery = city ? `${city}, Česko bazar` : "Česko bazar";
 
   const supabase = await createClient();
   let query = supabase
     .from("listings")
-    .select("id,title,price,location_city,images,is_boosted")
+    .select("id,title,price,location_city,images,is_boosted,location_lat,location_lng")
     .eq("status", "active")
     .order("created_at", { ascending: false })
-    .limit(48);
+    .limit(500);
 
   if (city) {
     query = query.ilike("location_city", `%${city}%`);
@@ -43,8 +46,20 @@ export default async function MapPage({ searchParams }: MapPageProps) {
     return `${listing.title} ${listing.location_city ?? ""}`.toLocaleLowerCase("cs-CZ").includes(search.toLocaleLowerCase("cs-CZ"));
   });
 
+  const mapListings: MapListing[] = listings
+    .filter((l) => l.location_lat != null && l.location_lng != null)
+    .map((l) => ({
+      id: l.id,
+      title: l.title,
+      price: l.price,
+      location_city: l.location_city,
+      location_lat: l.location_lat as number,
+      location_lng: l.location_lng as number,
+      image: l.images?.[0] ?? null,
+    }));
+
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-gray-50 pb-24 md:pb-0">
       <LandingNavbar />
 
       <section className="pt-24 sm:pt-28 px-4 pb-8 bg-white border-b border-gray-200">
@@ -56,7 +71,7 @@ export default async function MapPage({ searchParams }: MapPageProps) {
               </p>
               <h1 className="text-4xl sm:text-5xl font-black tracking-tight">Inzeráty v okolí</h1>
               <p className="text-gray-500 mt-3 max-w-2xl">
-                Vyhledejte nabídky podle města a otevřete je přímo na Google Maps.
+                Podívejte se, co se prodává ve vašem okolí. Klikněte na špendlík, otevřete inzerát a napište prodejci.
               </p>
             </div>
             <Link href="/" className="text-sm font-bold text-gray-600 hover:text-black">
@@ -82,30 +97,7 @@ export default async function MapPage({ searchParams }: MapPageProps) {
             </button>
           </form>
 
-          <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-5">
-            <div className="bg-gray-100 rounded-lg overflow-hidden border border-gray-200 min-h-[360px]">
-              <iframe
-                title="Google mapa okolí"
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`}
-                className="w-full h-[360px] lg:h-[520px] border-0"
-                loading="lazy"
-              />
-            </div>
-            <div className="bg-black text-white rounded-lg p-5">
-              <h2 className="font-black text-xl mb-2">Jak to použít</h2>
-              <p className="text-gray-300 text-sm leading-relaxed mb-4">
-                Zadejte město, kde chcete nakupovat. Ferek zobrazí inzeráty z dané lokality a mapa vám pomůže rychle odhadnout, jestli je nabídka ve vašem dosahu.
-              </p>
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block bg-[#CCFF00] text-black px-5 py-3 rounded-lg font-black"
-              >
-                Otevřít v Google Maps
-              </a>
-            </div>
-          </div>
+          <ListingsMap listings={mapListings} apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY} focusCity={city || undefined} />
         </div>
       </section>
 
@@ -143,6 +135,7 @@ export default async function MapPage({ searchParams }: MapPageProps) {
           )}
         </div>
       </section>
+      <BottomNav />
     </main>
   );
 }

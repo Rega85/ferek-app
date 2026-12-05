@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import UnreadBadge from "@/components/UnreadBadge";
 
 export default function AppNavbar() {
   const [user, setUser] = useState<User | null>(null);
@@ -60,7 +61,10 @@ export default function AppNavbar() {
           ) : user ? (
             <div className="relative">
               <button onClick={() => setDropdownOpen(!dropdownOpen)} className="flex items-center gap-2 text-gray-700 transition-colors hover:text-black">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-gray-100 text-sm font-bold">{initials}</div>
+                <div className="relative flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-gray-100 text-sm font-bold">
+                  {initials}
+                  <UnreadBadge className="absolute -right-2 -top-1" />
+                </div>
               </button>
               {dropdownOpen && (
                 <>
@@ -72,7 +76,8 @@ export default function AppNavbar() {
                     </div>
                     <div className="py-1">
                       <Link href="/profile" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50" onClick={() => setDropdownOpen(false)}>Můj profil</Link>
-                      <Link href="/chat" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50" onClick={() => setDropdownOpen(false)}>Zprávy</Link>
+                      <Link href="/chat" className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50" onClick={() => setDropdownOpen(false)}>Zprávy <UnreadBadge className="ml-1" /></Link>
+                      <Link href={`/uzivatel/${user.id}`} className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50" onClick={() => setDropdownOpen(false)}>Moje hodnocení</Link>
                       <hr className="my-1 border-gray-100" />
                       <button onClick={handleLogout} className="block w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50">Odhlásit se</button>
                     </div>

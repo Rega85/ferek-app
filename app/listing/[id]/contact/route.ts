@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { sendMessage } from "@/lib/chat";
 
 export async function POST(
   request: NextRequest,
@@ -25,7 +26,7 @@ export async function POST(
 
   const { data: listing } = await supabase
     .from("listings")
-    .select("id, user_id, status")
+    .select("id, user_id, status, title")
     .eq("id", id)
     .single();
 
@@ -64,16 +65,13 @@ export async function POST(
     conversationId = conversation.id;
   }
 
-  await supabase.from("messages").insert({
-    conversation_id: conversationId,
-    sender_id: user.id,
+  await sendMessage(supabase, {
+    conversationId: conversationId!,
+    senderId: user.id,
+    recipientId: listing.user_id,
+    listingTitle: listing.title,
     content: message,
   });
-
-  await supabase
-    .from("conversations")
-    .update({ last_message_at: new Date().toISOString() })
-    .eq("id", conversationId);
 
   return NextResponse.redirect(`${origin}/chat/${conversationId}`, 303);
 }
